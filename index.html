@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Image Detector</title>
+  <style>
+    body { font-family: Arial; text-align: center; padding: 40px; }
+    input, button { margin-top: 20px; }
+    #result { margin-top: 30px; font-size: 18px; }
+    .box { display: inline-block; padding: 15px 25px; border-radius: 10px; background: #f5f5f5; }
+  </style>
+</head>
+<body>
+
+  <h2>AI Image Detector</h2>
+  <input type="file" id="img" accept="image/*" />
+  <br>
+  <button onclick="check()">Detect</button>
+
+  <div id="result"></div>
+
+  <script>
+    async function check() {
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerText = "Checking...";
+
+      const fileInput = document.getElementById("img");
+      if (!fileInput.files.length) {
+        resultDiv.innerText = "Please select an image first.";
+        return;
+      }
+
+      const form = new FormData();
+      form.append("file", fileInput.files[0]);
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/detect", {
+          method: "POST",
+          body: form
+        });
+
+        if (!res.ok) {
+          const text = await res.text();
+          resultDiv.innerText = "Server error: " + text;
+          return;
+        }
+
+        const data = await res.json();
+
+        resultDiv.innerHTML = `
+          <div class="box">
+            <h3>${data.verdict}</h3>
+            <p>AI Confidence: ${data.ai_confidence}%</p>
+            <p>Real Confidence: ${data.real_confidence}%</p>
+          </div>
+        `;
+      } catch (e) {
+        resultDiv.innerText = "Error connecting to server. Is backend running?";
+      }
+    }
+  </script>
+</body>
+</html>
